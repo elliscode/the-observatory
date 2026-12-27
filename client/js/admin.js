@@ -36,14 +36,16 @@ function renderConfigFields(type, values = {}) {
 
 function formValues() {
   const fd = new FormData($('source-form'));
-  const a = adapterFor(fd.get('type'));
+  // Read the type from the element: it is disabled while editing, and FormData skips disabled controls.
+  const type = $('type').value;
+  const a = adapterFor(type);
   const config = {};
   for (const [k, f] of Object.entries(a.configSchema)) {
     const raw = fd.get(`cfg.${k}`);
     if (raw === null) continue;
     config[k] = f.type === 'integer' ? Number(raw) : f.type === 'boolean' ? raw === 'true' : String(raw);
   }
-  return { type: fd.get('type'), name: String(fd.get('name')), id: String(fd.get('id') || '') || undefined, enabled: fd.get('enabled') === 'true', config };
+  return { type, name: String(fd.get('name')), id: String(fd.get('id') || '') || undefined, enabled: fd.get('enabled') === 'true', config };
 }
 
 async function loadSources() {
